@@ -37,7 +37,10 @@ decimal maxWithdraw = 5000m;
 decimal limitDaily = 10000m;
 decimal totalWithdraw = 0m;
 decimal availableLimit = limitDaily - totalWithdraw;
-DateTime lasteatWithdraw = DateTime.Today;
+decimal lasteatWithdraw = 0m;
+
+decimal totalDeposit = 0m;
+
 int choice;
 do
 {
@@ -71,18 +74,19 @@ do
             else
             {
 
-                if (amount > maxWithdraw || amount < minWithdraw || amount > atmBalance)
+                if (amount > maxWithdraw || amount < minWithdraw || amount > atmBalance || amount > balance)
                 {
                     Console.WriteLine("Can't Continue this process ");
                     break;
 
                 }
 
-                if (DateTime.Today > lasteatWithdraw)
-                {
-                    totalWithdraw = 0m;
-                    lasteatWithdraw = DateTime.Today;
-                }
+                //if (amount > lasteatWithdraw)
+                //{
+                //    Console.WriteLine("");
+                //    break;
+
+                //}
                 if (availableLimit < amount)
                 {
                     Console.WriteLine("Limit Daily Ended"); break;
@@ -96,36 +100,46 @@ do
                         note200 -= amountNote200;
                         Console.WriteLine($"Take : {amountNote200} x 200");
                         atmBalance -= note200;
+                        balance -= amount;
+                        totalWithdraw += amount;
+                        availableLimit = limitDaily - totalWithdraw;
                         break;
                     }
                     else
                     {
                         int takeNote200 = note200;
-                        int takeNote100 = amountNote100 - (2*takeNote200);
+                        int takeNote100 = amountNote100 - (2 * takeNote200);
 
                         note200 -= takeNote200;
                         note100 -= takeNote100;
                         atmBalance -= note200 + note100;
+                        balance -= amount;
+                        totalWithdraw -= amount;
+                        availableLimit = limitDaily - totalWithdraw;
                         Console.WriteLine($"Take : {takeNote200} x 200 + {takeNote100}x100 ");
+
                         break;
                     }
 
                 }
                 else
                 {
-                    if (note100 <amountNote100 )
+                    if (note100 < amountNote100)
                     {
                         Console.WriteLine("Note of 100 Not Available");
                         break;
                     }
 
-                    if (amountNote200<note200)
+                    if (amountNote200 < note200)
                     {
                         int takeNote200 = amountNote200;
-                        int takeNote100 = amountNote100 - (2*takeNote200);
+                        int takeNote100 = amountNote100 - (2 * takeNote200);
                         note200 -= takeNote200;
                         note100 -= takeNote100;
-                        atmBalance += note200 + note100;
+                        atmBalance = note200 + note100;
+                        balance -= amount;
+                        totalWithdraw += amount;
+                        availableLimit = limitDaily - totalWithdraw;
 
                         Console.WriteLine($"Take : {takeNote200} x 200 + {takeNote100}x100 ");
                     }
@@ -135,7 +149,48 @@ do
             Console.WriteLine("withdraw");
             break;
         case 3:
-            Console.WriteLine("Deposit"); break;
+            Console.WriteLine("Deposit");
+            Console.WriteLine("Enter numof notes :");
+            bool numOfDeposit = int.TryParse(Console.ReadLine(), out int result);
+            if (numOfDeposit && result != 0)
+            {
+                decimal depositedAmount = 0;
+                int depoiitNote100 = 0;
+                int depoiitNote200 = 0;
+
+                for (int i = 1; i <= result; i++)
+                {
+                    Console.Write($" Enter aValue of nots {i}");
+
+                    if (!int.TryParse(Console.ReadLine(), out int note))
+                    {
+                        Console.WriteLine("InValid Value");
+                    }
+                    if (note == 100)
+                    {
+                        totalDeposit += note;
+                        depoiitNote100++;
+                    }
+                    else if (note == 200)
+                    {
+                        totalDeposit += note;
+                        depoiitNote200++;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Only Note: 100 and 200 Allowed ");
+                    }
+
+
+
+                    balance += totalDeposit;
+                    note100 += depoiitNote100;
+                    note200 += depoiitNote200;
+
+                    Console.WriteLine(balance);
+                }
+            }
+            break;
         case 4:
             Console.WriteLine("End System");
             break;
