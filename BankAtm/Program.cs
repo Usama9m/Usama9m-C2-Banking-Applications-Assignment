@@ -4,6 +4,9 @@ int attempts = 3;
 int pin = 1234;
 
 decimal balance = 15000m;
+int note200 = 20;
+int note100 = 30;
+decimal atmBalance = (note100 * 100) + (note200 * 200);
 
 Console.WriteLine($"Enter Your PIN :");
 int.TryParse(Console.ReadLine(), out int outPin);
@@ -26,6 +29,15 @@ else
 
 
 }
+
+
+
+decimal minWithdraw = 100m;
+decimal maxWithdraw = 5000m;
+decimal limitDaily = 10000m;
+decimal totalWithdraw = 0m;
+decimal availableLimit = limitDaily - totalWithdraw;
+DateTime lasteatWithdraw = DateTime.Today;
 int choice;
 do
 {
@@ -51,6 +63,75 @@ do
             Console.WriteLine($"Balance: {balance}");
             break;
         case 2:
+            Console.WriteLine("Enter Amount");
+            if (!int.TryParse(Console.ReadLine(), out int amount))
+            {
+                Console.WriteLine("Not Valid Value Try again"); continue;
+            }
+            else
+            {
+
+                if (amount > maxWithdraw || amount < minWithdraw || amount > atmBalance)
+                {
+                    Console.WriteLine("Can't Continue this process ");
+                    break;
+
+                }
+
+                if (DateTime.Today > lasteatWithdraw)
+                {
+                    totalWithdraw = 0m;
+                    lasteatWithdraw = DateTime.Today;
+                }
+                if (availableLimit < amount)
+                {
+                    Console.WriteLine("Limit Daily Ended"); break;
+                }
+                int amountNote200 = amount / 200;
+                int amountNote100 = amount / 100;
+                if (amount % 200 == 0)
+                {
+                    if (amountNote200 <= note200)
+                    {
+                        note200 -= amountNote200;
+                        Console.WriteLine($"Take : {amountNote200} x 200");
+                        atmBalance -= note200;
+                        break;
+                    }
+                    else
+                    {
+                        int takeNote200 = note200;
+                        int takeNote100 = amountNote100 - (2*takeNote200);
+
+                        note200 -= takeNote200;
+                        note100 -= takeNote100;
+                        atmBalance -= note200 + note100;
+                        Console.WriteLine($"Take : {takeNote200} x 200 + {takeNote100}x100 ");
+                        break;
+                    }
+
+                }
+                else
+                {
+                    if (note100 <amountNote100 )
+                    {
+                        Console.WriteLine("Note of 100 Not Available");
+                        break;
+                    }
+
+                    if (amountNote200<note200)
+                    {
+                        int takeNote200 = amountNote200;
+                        int takeNote100 = amountNote100 - (2*takeNote200);
+                        note200 -= takeNote200;
+                        note100 -= takeNote100;
+                        atmBalance += note200 + note100;
+
+                        Console.WriteLine($"Take : {takeNote200} x 200 + {takeNote100}x100 ");
+                    }
+                }
+
+            }
             Console.WriteLine("withdraw");
             break;
         case 3:
