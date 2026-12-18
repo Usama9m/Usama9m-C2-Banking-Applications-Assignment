@@ -2,7 +2,7 @@
 
 int attempts = 3;
 int pin = 1234;
-
+decimal openingBalance = 15000m;
 decimal balance = 15000m;
 int note200 = 20;
 int note100 = 30;
@@ -114,7 +114,7 @@ do
                         note100 -= takeNote100;
                         atmBalance -= note200 + note100;
                         balance -= amount;
-                        totalWithdraw -= amount;
+                        totalWithdraw += amount;
                         availableLimit = limitDaily - totalWithdraw;
                         Console.WriteLine($"Take : {takeNote200} x 200 + {takeNote100}x100 ");
 
@@ -168,12 +168,12 @@ do
                     }
                     if (note == 100)
                     {
-                        totalDeposit += note;
+                        totalDeposit += 100;
                         depoiitNote100++;
                     }
                     else if (note == 200)
                     {
-                        totalDeposit += note;
+                        totalDeposit += 200;
                         depoiitNote200++;
                     }
                     else
@@ -183,15 +183,42 @@ do
 
 
 
-                    balance += totalDeposit;
-                    note100 += depoiitNote100;
-                    note200 += depoiitNote200;
+                    
 
-                    Console.WriteLine(balance);
                 }
+                balance += totalDeposit;
+                note100 += depoiitNote100;
+                note200 += depoiitNote200;
+                Console.WriteLine(balance);
+
             }
             break;
         case 4:
+
+
+            Console.WriteLine("===== SESSION SUMMARY =====")
+            
+            Console.WriteLine($"Opening balance : {openingBalance}");
+
+            Console.WriteLine($"Total withdrawn: {totalWithdraw}");
+            Console.WriteLine($"Tatal Deposited : {totalDeposit}");
+            //decimal finalBalance;
+            Console.WriteLine($"Final balance: {balance}");
+
+            string balanceStatus = string.Empty;
+            if (openingBalance>balance)
+            {
+                balanceStatus = "decreased";
+            }else if (openingBalance < balance)
+            {
+                balanceStatus = "increased";
+            }
+            else
+            {
+                balanceStatus = "unchanged";
+            }
+
+                Console.WriteLine($"Balance status : {balanceStatus}");
             Console.WriteLine("End System");
             break;
 
