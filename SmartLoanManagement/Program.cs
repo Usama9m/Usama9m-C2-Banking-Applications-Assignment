@@ -1,5 +1,7 @@
 ﻿
 
+using System;
+
 Console.WriteLine("Enter Application Date,");
 if (!DateTime.TryParse(Console.ReadLine(), out DateTime applicationDate))
 {
@@ -40,7 +42,7 @@ if (DateTime.TryParse(Console.ReadLine(), out DateTime birthDate))
 
 
     Console.WriteLine("Enter Employment start date");
-if (DateTime.TryParse(Console.ReadLine(), out DateTime employmentStartDate))
+if (DateOnly.TryParse(Console.ReadLine(), out DateOnly employmentStartDate))
     Console.ReadLine();
 
 
@@ -108,3 +110,116 @@ else
 
 decimal rb_totalRepyment = rb_monthlyInstallment * n;
 decimal rb_totalInterest = rb_totalRepyment - P;
+decimal differnceMonthlyInstallment = fi_monthlyInstallment - rb_monthlyInstallment;
+decimal differnceTotalInterest = fi_totalInterest - rb_totalInterest;
+decimal differnceTotalRepayment = fi_totalRepayment - rb_totalRepyment;
+
+
+Console.WriteLine("-FINANCING PLANS COMPARISON");
+Console.WriteLine("EGP                       Flat Interest        Reducing Balance              Difference");
+Console.WriteLine($"Monthly Installment     {fi_monthlyInstallment}   {rb_monthlyInstallment}       {differnceMonthlyInstallment}  ");
+Console.WriteLine($"Total Interest                   {fi_totalInterest}              {rb_totalInterest}               {differnceTotalInterest}");
+Console.WriteLine($"Total Repayment                    {fi_totalRepayment}              {rb_totalRepyment}               {differnceTotalRepayment}");
+
+if (fi_totalRepayment > rb_totalRepyment)
+{
+    Console.WriteLine($"Lower Total Cost:           Reducing Balance   ");
+}
+else if (fi_totalRepayment < rb_totalRepyment)
+{
+    Console.WriteLine($"Lower Total Cost:           Flat Interest   ");
+
+}
+else
+    Console.WriteLine($"Lower Total Cost:           No Of Them Both Equals   ");
+
+
+
+
+
+/// Decision Making
+/// 
+
+DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+int employeeDuration = (today.Year - employmentStartDate.Year) * 12
+    + today.Month - employmentStartDate.Month;
+
+
+List<string> rejectResons = new List<string>();
+if (age < 21 || age > 60)
+    rejectResons.Add("Customer age must be between 21 and 60 years.");
+if (monthlyNetIncome < 5000m)
+    rejectResons.Add("Monthly net income must be at least 5,000.00 EGP.");
+if (employeeDuration < 6)
+    rejectResons.Add("Employment duration must be at least 6 completed months.");
+if (duration < 6 || duration > 60)
+    rejectResons.Add("Financing duration must be between 6 and 60 months.");
+if (amount > 500000m)
+    rejectResons.Add("Requested financing amount must not exceed 500,000.00 EGP");
+if (newDebtToIncomeRatio > 40m)
+    rejectResons.Add("Updated debt-to-income ratio must not exceed 40.00%.");
+if (remainingMonthlyIncomeAfterFinancing > 2000m)
+    rejectResons.Add("Remaining monthly income must be at least 2,000.00 EGP");
+
+bool isApproved = rejectResons.Count == 0;
+string applicationDecision = string.Empty;
+if (isApproved)
+    applicationDecision = "Approved";
+else
+    applicationDecision = "Rejected";
+
+
+
+
+string riskLevel = string.Empty;
+if (newDebtToIncomeRatio <= 20m)
+    riskLevel = "Low Risk";
+else if (newDebtToIncomeRatio <= 30m)
+    riskLevel = "Medium Risk";
+else if (newDebtToIncomeRatio < 40m)
+    riskLevel = "High Risk";
+
+
+DateTime fristPaymentDate = applicationDate;
+DateTime finalPaymentDate = applicationDate.AddMonths(n);
+
+Console.WriteLine("FINANCING PLANS COMPARISON");
+Console.WriteLine($"Risk Classification               : {riskLevel}");
+Console.WriteLine($"Application Decision              : {applicationDecision}");
+Console.WriteLine($"First Payment Date                : {fristPaymentDate}");
+Console.WriteLine($"Final Payment Date                : {finalPaymentDate}");
+
+if (isApproved)
+{
+    Console.WriteLine("MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP)");
+    Console.WriteLine("No.  Due Date      Opening Balance      Payment     Interest     Principal   Closing Balance");
+    decimal openingBalance = P;
+
+    decimal regPayment = Math.Round(rb_monthlyInstallment, 2, MidpointRounding.AwayFromZero);
+    for (int i = 0; i < n; i++)
+    {
+        DateTime dueDate = applicationDate.AddMonths(n);
+        decimal interest = Math.Round(openingBalance * r, 2, MidpointRounding.AwayFromZero);
+        decimal payment;
+        decimal principal;
+        decimal closing_balance;
+
+        if (i==n)
+        {
+            payment = openingBalance + interest;
+            principal = openingBalance;
+            closing_balance = 0m;
+        }
+        else
+        {
+            payment = regPayment;
+            principal = payment - interest;
+            closing_balance = openingBalance - principal;
+        }
+        Console.WriteLine($"{n}.  {dueDate}      {openingBalance}      {payment}     {interest}     {principal}   {closing_balance}");
+
+
+    }
+
+
+}
