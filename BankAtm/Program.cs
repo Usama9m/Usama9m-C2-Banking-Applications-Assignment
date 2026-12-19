@@ -196,7 +196,7 @@ do
         case 4:
 
 
-            Console.WriteLine("===== SESSION SUMMARY =====")
+            Console.WriteLine("===== SESSION SUMMARY =====");
             
             Console.WriteLine($"Opening balance : {openingBalance}");
 
