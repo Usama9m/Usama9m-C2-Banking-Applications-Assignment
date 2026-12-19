@@ -4,9 +4,9 @@ Console.WriteLine("Enter Application Date,");
 if (!DateTime.TryParse(Console.ReadLine(), out DateTime applicationDate))
 {
     Console.WriteLine("Enter a valid date");
-    
+
 }
-    
+
 
 
 Console.WriteLine("FullName");
@@ -26,7 +26,7 @@ Console.WriteLine("National ID");
 string nationalId = Console.ReadLine();
 string nationalIdAstrisk = new string('*', nationalId.Length - 4) + nationalId.Substring(nationalId.Length - 4);
 
-string customerReference = "LN-"+ applicationDate.ToString("yyyyMMdd") + "-" + nationalId.Substring(nationalId.Length - 4);
+string customerReference = "LN-" + applicationDate.ToString("yyyyMMdd") + "-" + nationalId.Substring(nationalId.Length - 4);
 
 Console.WriteLine("Email");
 string email = Console.ReadLine() ?? string.Empty;
@@ -60,7 +60,7 @@ Console.WriteLine("Enter Requested amount");
 decimal requestedAmount = decimal.TryParse(Console.ReadLine(), out decimal amount) ? amount : 0;
 
 Console.WriteLine("Enter Duration in months");
-decimal durationInMonths = decimal.TryParse(Console.ReadLine(), out decimal duration) ? duration : 0;
+int durationInMonths = int.TryParse(Console.ReadLine(), out int duration) ? duration : 0;
 
 Console.WriteLine("Annual interest rate 18");
 decimal enterAnnualRate = decimal.TryParse(Console.ReadLine(), out decimal interestRate) ? interestRate : 0;
@@ -71,9 +71,40 @@ decimal enterAnnualRate = decimal.TryParse(Console.ReadLine(), out decimal inter
 decimal disposableIncomeBeforeFinancing = monthlyNetIncome - (monthlyLivingExpenses + existingMonthlyDebtPayments);
 
 
-decimal currentDebtToIncomeRatio=( existingMonthlyDebtPayments / monthlyNetIncome)*100;
+decimal currentDebtToIncomeRatio = (existingMonthlyDebtPayments / monthlyNetIncome) * 100;
 
 decimal totalMonthlyDebtAfterFinancing = existingMonthlyDebtPayments + (requestedAmount / durationInMonths);
 
 decimal newDebtToIncomeRatio = (totalMonthlyDebtAfterFinancing / monthlyNetIncome) * 100;
 decimal remainingMonthlyIncomeAfterFinancing = monthlyNetIncome - (monthlyLivingExpenses + totalMonthlyDebtAfterFinancing);
+
+///As a financing officer, I want to calculate our two plans and compare them, so that the customer
+///sees the real cost of each one
+
+///Flat interest --> fi
+
+decimal P = amount;
+int n = duration;
+decimal r = interestRate / (12 * 100);
+
+decimal fi_totalInterest = P * interestRate * n / 12;
+decimal fi_monthlyInstallment = (P + fi_totalInterest) / n;
+decimal fi_totalRepayment = P + fi_totalInterest;
+
+
+///Reducing balance --> rb
+///
+decimal pow = (decimal)Math.Pow(1 + (double)r, n);
+decimal rb_monthlyInstallment = 0m;
+if (r == 0m)
+{
+    rb_monthlyInstallment = P / n;
+}
+else
+{
+
+    rb_monthlyInstallment = (P * r * pow) / (pow - 1);   //P x r ×( 1 + r)^n ÷ ((1 + r)^n -1 )
+}
+
+decimal rb_totalRepyment = rb_monthlyInstallment * n;
+decimal rb_totalInterest = rb_totalRepyment - P;
